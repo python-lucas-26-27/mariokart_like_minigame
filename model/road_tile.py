@@ -1,43 +1,102 @@
+
+# Kart-Engine v2.3
 import pygame
 from constants import TILE_SIZE
 from tools.track_converter import references
 
-class RoadTile:
-    """ Représentation d'une tuile individuelle """
-    def __init__(self, col: int, row: int, road_type : int =0):
-        """ Initialisation de la tuile"""
-        self.col = col # Indice de la colonne
-        self.row = row # Indice de la ligne 
-        self.sprite: pygame.Surface | None = None # Stockage de l'image de la tuile
-        self.road_type = road_type
-    
-    
-    
-    
-    
-    
-    def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface: #CETTE FONCTION EST INUTILE DORENAVANT. PLUS D'UTILISATIONS DES SPRITES
-        """ Retourne le sprite graphique de la tuile """
 
-        # Si le sprite existe et est à la bonne taille on le renvoie directement
+class RoadTile:
+    """Représente une case du circuit."""
+
+    def __init__(self, col: int, row: int, road_type: int = 0):
+        self.col = col
+        self.row = row
+        self.road_type = road_type
+        self.sprite: pygame.Surface | None = None
+
+        # Bloc éventuellement présent sur la case
+        self.block = None
+
+    def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
+        """Retourne la représentation graphique de la case."""
         if self.sprite and self.sprite.get_width() == tile_size:
             return self.sprite
 
-        # Création d'une surface vide de la taille d'une tuile
         surface = pygame.Surface((tile_size, tile_size))
-
-        # On remplit cette surface d'une couleur en RGB
         surface.fill(references[self.road_type])
-        r,g,b = references[self.road_type]
-        # On dessine une bordure de 2 pixels autour de la tuile pour la visibilité
-        pygame.draw.rect(surface, 
-                        (max(0,r-10), max(0,g-10), max(0,b-10)), # Couleur en RGB
-                        surface.get_rect(), # Dimension et position du rectangle
-                        2 # Epaisseur de la ligne 
-                        )
-        #eventuellement : il faut egalement definir des propriétés de la tile (traction etc)
-        # Sauvegarde de la représentation graphique de la tuile
+
+        r, g, b = references[self.road_type]
+
+        pygame.draw.rect(
+            surface,
+            (max(0, r - 10), max(0, g - 10), max(0, b - 10)),
+            surface.get_rect(),
+            2
+        )
+
         self.sprite = surface
         return self.sprite
-        
-       
+
+
+class Terrain:
+    """Classe parente des différents terrains. [TERRA-7]"""
+
+    def __init__(self, traction, grip, drift_friction):
+        self.traction = traction
+        self.grip = grip
+        self.drift_friction = drift_friction
+
+
+class Asphalt(Terrain):
+    """Terrain de route. [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__(
+            traction=1.0,
+            grip=0.95,
+            drift_friction=0.85
+        )
+
+
+class Grass(Terrain):
+    """Terrain d'herbe. [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__(
+            traction=0.65,
+            grip=0.50,
+            drift_friction=0.70
+        )
+
+
+class Dirt(Terrain):
+    """Terrain de terre. [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__(
+            traction=0.55,
+            grip=0.35,
+            drift_friction=0.40
+        )
+
+
+class Ice(Terrain):
+    """Terrain de glace. [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__(
+            traction=0.25,
+            grip=0.08,
+            drift_friction=0.02
+        )
+
+
+class Void(Terrain):
+    """Terrain vide entraînant une réinitialisation. [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__(
+            traction=0.0,
+            grip=0.0,
+            drift_friction=0.0
+        )

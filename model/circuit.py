@@ -35,3 +35,44 @@ class Circuit:
     def pixel_height(self) -> int:
         """ Calcule et retourne la hauteur totale du circuit en pixels """
         return self.rows * TILE_SIZE
+    def get_start_positions(self):
+        """Retourne les positions de départ des deux joueurs."""
+        positions = {}
+
+        for row in range(self.rows):
+            for col in range(self.cols):
+                tile = self.grid[row][col]
+
+                if getattr(tile, "block", None) in ("1", "2"):
+                    positions[tile.block] = (
+                        (col + 0.5) * TILE_SIZE,
+                        (row + 0.5) * TILE_SIZE
+                    )
+
+        return positions
+
+    def get_checkpoints(self):
+        """Retourne les positions des checkpoints du circuit."""
+        checkpoints = []
+
+        for row in range(self.rows):
+            for col in range(self.cols):
+                tile = self.grid[row][col]
+
+                if getattr(tile, "block", None) == "C":
+                    checkpoints.append((col, row))
+
+        return checkpoints
+
+    def get_finish_line(self):
+        """Retourne les positions des cases de la ligne d'arrivée."""
+        finish_tiles = []
+
+        for row in range(self.rows):
+            for col in range(self.cols):
+                tile = self.grid[row][col]
+
+                if getattr(tile, "block", None) == "L":
+                    finish_tiles.append((col, row))
+
+        return finish_tiles
