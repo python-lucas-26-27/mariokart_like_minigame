@@ -1,13 +1,30 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
+    CAR_ACCELERATION, CAR_ANGLE, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
 )
 
 
 class Car:
+    """
+    Représente une voiture d'un joueur
+    
+    Attributes:
+        x:float --> position selon l'axe des x (quelle colonne) de la voiture
+        y:float --> position selon l'axe des y (quelle ligne) de la voiture
+        speed:float --> la vitesse de la voiture
+        angle:float --> l'angle que fait la voiture avec l'horizontal dans le sens trigonométrique
+        sprite:pygame.Surface --> le visuel de la voiture
+    """
 
     def __init__(self, start_col: int, start_row: int):
+        """
+        Initialisation de la voiture
+        
+        Args :
+            start_col:int --> la colonne de départ de la voiture
+            start_row:int --> la ligne de départ de la voiture
+        """
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
@@ -15,18 +32,60 @@ class Car:
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
-        self.speed += CAR_ACCELERATION
+        """
+        Met à jour la vitesse de la voiture après accélération 
+        en appuyant sur la touche du clavier correspondante
+        """
+        self.speed += CAR_ACCELERATION#est positif
+    #à faire : toutes les autres actions
+    
+    def decelerate(self) -> None :
+        """
+        Met à jour la vitesse de la voiture après décélération
+        en appuyant sur la touche de clavier correspondante
+        """
+        self.speed -= CAR_ACCELERATION
+    
+    def turn_left(self) -> None :
+        """
+        Met à jour l'angle de la voiture quand le joueur tourne à gauche
+        """
+        self.angle += CAR_ANGLE
+    
+    def turn_right(self) -> None :
+        """
+        Met à jour l'angle de la voiture quand le joueur tourne à droite
+        """
+        self.angle -= CAR_ANGLE
 
     def update_position(self) -> None:
+        """
+        Met à jour la position de la voiture à partir de sa vitesse
+        """
+        #à faire : update self.x et self.y selon les vraies lois de dynamique, et selon l'angle et le dérapage
         self.y += self.speed
 
     def build_sprite(self) -> pygame.Surface:
+        """
+        Construit le visuel de la voiture
+        
+        Returns :
+            pygame.Surface --> Une surface de pygame représentant la voiture
+        """
+        #à faire : un joli visuel
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        pygame.draw.rect(surf, (255, 0, 0), (0, 0, CAR_WIDTH,
-                         CAR_HEIGHT), border_radius=5)
+        pygame.draw.rect(surf, (255, 0, 0), (0, 0, CAR_WIDTH,CAR_HEIGHT), border_radius=5)
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
+        """
+        Oriente la voiture selon son angle (défini dans l'initialisation)
+        
+        Returns :
+            pygame.Surface --> surface pygame représentant la voiture orientée selon son angle
+            pygame.Rect --> la place dans le damier du jeu que la voiture occupe
+        """
+        #à voit si la voiture est un rectangle ou pas
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
