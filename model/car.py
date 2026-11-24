@@ -1,8 +1,9 @@
 import pygame
-import math
+import math as m
 from constants import (
-    CAR_ACCELERATION, CAR_ANGLE, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
+    CAR_ACCELERATION, CAR_ANGLE, CAR_WIDTH, CAR_HEIGHT, MAX_SPEED, TILE_SIZE, FPS, TRACTION_COEFF, DRIFT_COEFF
 )
+from road_tile import RoadTile
 
 
 class Car:
@@ -36,7 +37,7 @@ class Car:
         Met à jour la vitesse de la voiture après accélération 
         en appuyant sur la touche du clavier correspondante
         """
-        self.speed += CAR_ACCELERATION#est positif
+        self.speed += CAR_ACCELERATION if self.speed + CAR_ACCELERATION <= MAX_SPEED else 0#est positif
     #à faire : toutes les autres actions
     
     def decelerate(self) -> None :
@@ -44,7 +45,7 @@ class Car:
         Met à jour la vitesse de la voiture après décélération
         en appuyant sur la touche de clavier correspondante
         """
-        self.speed -= CAR_ACCELERATION
+        self.speed -= CAR_ACCELERATION if self.speed - CAR_ACCELERATION > -MAX_SPEED else 0
     
     def turn_left(self) -> None :
         """
@@ -62,8 +63,14 @@ class Car:
         """
         Met à jour la position de la voiture à partir de sa vitesse
         """
-        #à faire : update self.x et self.y selon les vraies lois de dynamique, et selon l'angle et le dérapage
-        self.y += self.speed
+        #à faire : le dérapage
+        tile = self.model.road_tile
+        ground_type = tile.get_ground_type()
+        friction = TRACTION_COEFF[ground_type]
+        drift = DRIFT_COEFF[ground_type]#needs previous measure of angle??
+        #plus le frottement est grand, moins on avance
+        self.x += m.cos(self.angle)*self.speed*(1-friction)/FPS
+        self.y += m.sin(self.angle)*self.speed*(1-friction)/FPS
 
     def build_sprite(self) -> pygame.Surface:
         """

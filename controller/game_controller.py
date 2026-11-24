@@ -116,6 +116,7 @@ class GameController:
         if player_input['accelerate']:
             car.accelerate()
             #à faire : gérer les autres actions
+        car.upate_position()
 
     def render(self) -> None:
         """
