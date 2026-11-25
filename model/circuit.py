@@ -1,5 +1,7 @@
+# Kart-Engine v2.3
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
+from model.block import Block, Checkpoint, FinishLine, Spawn, Boost
 
 
 class Circuit:
@@ -35,44 +37,75 @@ class Circuit:
     def pixel_height(self) -> int:
         """ Calcule et retourne la hauteur totale du circuit en pixels """
         return self.rows * TILE_SIZE
+    
     def get_start_positions(self):
-        """Retourne les positions de départ des deux joueurs."""
+        """Retourne les positions et angles de départ."""
+
         positions = {}
 
-        for row in range(self.rows):
-            for col in range(self.cols):
-                tile = self.grid[row][col]
-
-                if getattr(tile, "block", None) in ("1", "2"):
-                    positions[tile.block] = (
-                        (col + 0.5) * TILE_SIZE,
-                        (row + 0.5) * TILE_SIZE
+        for row in self.grid:
+            for tile in row:
+                if isinstance(tile.block, Spawn):
+                    positions[tile.block.player_id] = (
+                        (tile.col + 0.5) * TILE_SIZE,
+                        (tile.row + 0.5) * TILE_SIZE,
+                        tile.block.angle
                     )
 
         return positions
 
     def get_checkpoints(self):
-        """Retourne les positions des checkpoints du circuit."""
-        checkpoints = []
+        """Retourne les cases de chaque checkpoint."""
 
-        for row in range(self.rows):
-            for col in range(self.cols):
-                tile = self.grid[row][col]
+        checkpoints = {}
 
-                if getattr(tile, "block", None) == "C":
-                    checkpoints.append((col, row))
+        for row in self.grid:
+            for tile in row:
+
+                if isinstance(tile.block, Checkpoint):
+
+                    checkpoint_id = tile.block.checkpoint_id
+
+                    if checkpoint_id not in checkpoints:
+                        checkpoints[checkpoint_id] = []
+
+                    checkpoints[checkpoint_id].append(
+                        (tile.col, tile.row)
+                    )
 
         return checkpoints
 
     def get_finish_line(self):
-        """Retourne les positions des cases de la ligne d'arrivée."""
+        """Retourne les cases de la ligne d'arrivée."""
+
         finish_tiles = []
 
-        for row in range(self.rows):
-            for col in range(self.cols):
-                tile = self.grid[row][col]
+        for row in self.grid:
+            for tile in row:
+                if isinstance(tile.block, FinishLine):
+                    finish_tiles.append((tile.col, tile.row))
 
-                if getattr(tile, "block", None) == "L":
-                    finish_tiles.append((col, row))
-
+        
         return finish_tiles
+    def set_block(self, col: int, row: int, block: Block) -> None:
+        """Place un bloc sur une case du circuit."""
+
+        tile = self.get_tile(col, row)
+
+        if tile is None:
+            raise ValueError("Position en dehors du circuit.")
+
+        tile.block = block
+
+    def set_block_area(self, col_start: int, row_start: int,
+                       col_end: int, row_end: int,
+                       block: Block) -> None:
+        """Place un même bloc sur une zone rectangulaire."""
+
+        if not (0 <= col_start <= col_end < self.cols
+                and 0 <= row_start <= row_end < self.rows):
+            raise ValueError("Zone de placement invalide.")
+
+        for row in range(row_start, row_end + 1):
+            for col in range(col_start, col_end + 1):
+                self.set_block(col, row, block)
