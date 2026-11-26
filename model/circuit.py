@@ -1,7 +1,9 @@
 # Kart-Engine v2.3
+import json
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
 from model.block import Block, Checkpoint, FinishLine, Spawn, Boost
+from model.block import( DirectionLock, BrakeLock, EngineCut, ResetBlock)
 
 
 class Circuit:
@@ -11,6 +13,13 @@ class Circuit:
         self.grid = grid
         self.rows = len(grid) # Nombre total de lignes
         self.cols = len(grid[0]) if grid else 0 # Nombre total de colonnes
+        self.name = ""
+        self.laps = 3
+        self.item_box_positions = []
+        self.checkpoint_areas = []
+        self.finish_area = None
+        self.boost_areas = []
+        self.special_areas = []
 
     def get_tile(self, col: int, row: int) -> RoadTile | None:
         """ Récupération d'une tuile, va servir à déterminer l'interaction voiture / sol """
@@ -87,6 +96,7 @@ class Circuit:
 
         
         return finish_tiles
+   
     def set_block(self, col: int, row: int, block: Block) -> None:
         """Place un bloc sur une case du circuit."""
 
@@ -109,3 +119,66 @@ class Circuit:
         for row in range(row_start, row_end + 1):
             for col in range(col_start, col_end + 1):
                 self.set_block(col, row, block)
+
+    def load_blocks(self, json_path: str) -> None:
+        """Charge la configuration et les blocs du circuit."""
+
+        with open(json_path, "r", encoding="utf-8") as file:
+            data = json.load(file)
+
+        self.name = data["name"]
+        self.laps = data["laps"]
+        self.checkpoint_areas = data["checkpoints"]
+        self.finish_area = data["finish_line"]["area"]
+        self.boost_areas = data["boosts"]
+
+        # Positions de départ
+        for spawn in data["spawns"]:
+            self.set_block(
+                spawn["col"],
+                spawn["row"],
+                Spawn(spawn["player_id"], spawn["angle"])
+            )
+
+        # Points de passage
+        for checkpoint in data["checkpoints"]:
+            self.set_block_area(
+                *checkpoint["area"],
+                Checkpoint(checkpoint["id"])
+            )
+
+        # Ligne d'arrivée
+        self.set_block_area(
+            *data["finish_line"]["area"],
+            FinishLine()
+        )
+
+        # Zones de boost
+        for boost in data["boosts"]:
+            self.set_block_area(
+                *boost["area"],
+                Boost(boost["multiplier"])
+            )
+
+        # Positions des cubes d'objets
+        self.item_box_positions = [
+            (item["x"], item["y"])
+            for item in data["item_boxes"]
+        ]
+                # Association des effets aux classes correspondantes
+        special_classes = {
+            "direction_lock": DirectionLock,
+            "brake_lock": BrakeLock,
+            "engine_cut": EngineCut,
+            "reset": ResetBlock
+        }
+
+        self.special_areas = data.get("special_blocks", [])
+
+        for special in self.special_areas:
+            block_class = special_classes[special["effect"]]
+
+            self.set_block_area(
+                *special["area"],
+                block_class()
+            )

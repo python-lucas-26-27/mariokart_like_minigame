@@ -48,3 +48,41 @@ class Boost(Block):
 
     def get_type(self) -> str:
         return "boost"
+
+class SpecialBlock(Block):
+    """Classe abstraite des blocs à effet spécial."""
+
+    @abstractmethod
+    def get_effect(self) -> str:
+        pass
+
+    def get_type(self) -> str:
+        return "special"
+
+
+class DirectionLock(SpecialBlock):
+    """Bloque la direction du véhicule."""
+
+    def get_effect(self) -> str:
+        return "direction_lock"
+
+
+class BrakeLock(SpecialBlock):
+    """Désactive le freinage du véhicule."""
+
+    def get_effect(self) -> str:
+        return "brake_lock"
+
+
+class EngineCut(SpecialBlock):
+    """Coupe le moteur du véhicule."""
+
+    def get_effect(self) -> str:
+        return "engine_cut"
+
+
+class ResetBlock(SpecialBlock):
+    """Annule les effets spéciaux actifs."""
+
+    def get_effect(self) -> str:
+        return "reset"

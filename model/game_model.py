@@ -1,3 +1,6 @@
+# Kart-Engine v2.3
+import os
+from constants import TILE_SIZE
 from constants import GameState, GRID_ROWS, GRID_COLS,WINDOW_HEIGHT,WINDOW_WIDTH, DEFAULT_KEYBINDS
 from model.car import Car
 from model.player import Player
@@ -9,7 +12,7 @@ from pygame.image import load
 from pygame.transform import scale
 from model.item import ItemBox
 
-START_POSITIONS = [(200, 200, 0.0), (240, 200, 0.0)] #(colonne, ligne, angle), provisoire avant les blocs de départ
+
 
 class GameModel:
     """ Représentation du modèle global du jeu """
@@ -58,21 +61,40 @@ class GameModel:
         self.circuit_texture_render = scale(self.circuit_texture_render, (WINDOW_WIDTH,WINDOW_HEIGHT)) #Changements importans ici pour choisir la bonne track
         grid = [[RoadTile(col=col_idx, row=row_idx, road_type=type_grid[row_idx][col_idx])for col_idx in range(GRID_COLS)] for row_idx in range(GRID_ROWS)]
         self.circuit = Circuit(grid=grid)
+        json_path = os.path.splitext(track_path)[0] + ".json"
+        self.circuit.load_blocks(json_path)
+
+        print("Circuit :", self.circuit.name)
+        print("Nombre de tours :", self.circuit.laps)
+        print("Checkpoints :", len(self.circuit.get_checkpoints()))
+        print("Départs :", self.circuit.get_start_positions())
         print("Terrains du circuit :", self.count_terrains())
         self.spawn_players() # ici on modifie si on veut choisir le modele
         self.spawn_cubes()
 
     def spawn_players(self) -> None:
-        """ Fait apparaitre les joueurs et leurs voitures """
+        """Fait apparaître les joueurs aux positions du circuit."""
+
         self.players = []
-        for index, (col, row, angle) in enumerate(START_POSITIONS):
+        positions = self.circuit.get_start_positions()
+
+        for index in range(2):
+            x, y, angle = positions[index + 1]
+
+            col = int(x // TILE_SIZE)
+            row = int(y // TILE_SIZE)
+            
+
             car = Car(self.circuit, col, row, index, angle)
             self.players.append(Player(index, car))
 
     def spawn_cubes(self) -> None:
-        "Fait apparaitre les cubes sur la piste"
-        self.items = [ItemBox(436,152), ItemBox(1302,418), ItemBox(910,698)]
+        """Place les cubes d'objets selon le circuit choisi."""
 
+        self.items = [
+            ItemBox(x, y)
+            for x, y in self.circuit.item_box_positions
+        ]
     def update(self, audio_controller=None) -> None:
         """ Fonction de mise à jour du jeu pendant la course """
 

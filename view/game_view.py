@@ -1,3 +1,4 @@
+# Kart-Engine v2.3
 import os
 import pygame
 from constants import (
@@ -122,7 +123,8 @@ class GameView:
         
         if model.circuit is None:
             return
-        #affichage des tire marks, avant la voiture pour qu'elles soient dessous
+        self._draw_blocks(model.circuit)
+        #affichage des tire marks
         for player in model.players:
             for tire_mark in player.car.tire_mark_list:
                 sprite, rect = tire_mark.mark_sprite()
@@ -146,4 +148,173 @@ class GameView:
         mouse_surf = self.font.render(f"Souris: ({mx}, {my})", True, (255, 255, 0))
         self.screen.blit(mouse_surf, (WINDOW_WIDTH - 200, 10))
         
-        
+    def _area_to_rect(self, area):
+        """Convertit une zone de tuiles en rectangle graphique."""
+
+        x1, y1, x2, y2 = area
+
+        return pygame.Rect(
+            x1 * TILE_SIZE,
+            y1 * TILE_SIZE,
+            (x2 - x1 + 1) * TILE_SIZE,
+            (y2 - y1 + 1) * TILE_SIZE
+        )
+    def _draw_finish_line(self, circuit):
+        """Dessine la ligne d'arrivée en damier."""
+
+        if circuit.finish_area is None:
+            return
+
+        rect = self._area_to_rect(circuit.finish_area)
+        square_size = 8
+
+        for y in range(rect.top, rect.bottom, square_size):
+            for x in range(rect.left, rect.right, square_size):
+
+                i = (x - rect.left) // square_size
+                j = (y - rect.top) // square_size
+
+                color = (245, 245, 245) if (i + j) % 2 == 0 else (20, 20, 20)
+
+                square = pygame.Rect(
+                    x, y,
+                    min(square_size, rect.right - x),
+                    min(square_size, rect.bottom - y)
+                )
+
+                pygame.draw.rect(self.screen, color, square)
+
+    def _draw_flag(self, x, y, number):
+        """Dessine un drapeau numéroté."""
+
+        # Ombre et pied du drapeau
+        pygame.draw.ellipse(
+            self.screen, (50, 50, 50),
+            (x - 7, y - 3, 14, 6)
+        )
+
+        # Mât
+        pygame.draw.line(
+            self.screen, (230, 230, 230),
+            (x, y), (x, y - 30), 4
+        )
+
+        # Drapeau jaune
+        points = [
+            (x, y - 30),
+            (x + 32, y - 20),
+            (x, y - 10)
+        ]
+
+        pygame.draw.polygon(
+            self.screen, (255, 215, 40), points
+        )
+
+        pygame.draw.polygon(
+            self.screen, (100, 75, 15), points, 2
+        )
+
+        # Numéro du checkpoint
+        label = self.hint_font.render(
+            str(number), True, (30, 30, 30)
+        )
+
+        self.screen.blit(label, (x + 4, y - 29))
+
+    def _draw_checkpoints(self, circuit):
+        """Affiche les points de passage et leurs drapeaux."""
+
+        for checkpoint in circuit.checkpoint_areas:
+
+            rect = self._area_to_rect(checkpoint["area"])
+            number = checkpoint["id"]
+
+            # Zone de passage semi-transparente
+            zone = pygame.Surface(rect.size, pygame.SRCALPHA)
+            zone.fill((255, 215, 40, 55))
+            self.screen.blit(zone, rect.topleft)
+
+            # Adaptation à l'orientation du checkpoint
+            if rect.height >= rect.width:
+                positions = [
+                    (rect.centerx, rect.top),
+                    (rect.centerx, rect.bottom - 1)
+                ]
+            else:
+                positions = [
+                    (rect.left, rect.centery),
+                    (rect.right - 1, rect.centery)
+                ]
+
+            for x, y in positions:
+                self._draw_flag(x, y, number)
+
+    def _draw_boosts(self, circuit):
+        """Dessine les plaques d'accélération."""
+
+        for boost in circuit.boost_areas:
+
+            rect = self._area_to_rect(boost["area"])
+
+            pygame.draw.rect(
+                self.screen, (220, 125, 25),
+                rect, border_radius=4
+            )
+
+            pygame.draw.rect(
+                self.screen, (255, 220, 60),
+                rect, 3, border_radius=4
+            )
+
+            for i in range(1, 4):
+
+                y = rect.top + i * rect.height // 4
+
+                pygame.draw.line(
+                    self.screen, (255, 240, 150),
+                    (rect.left + 5, y),
+                    (rect.right - 5, y),
+                    4
+                )
+
+    def _draw_blocks(self, circuit):
+        """Affiche les blocs visibles du circuit."""
+
+        self._draw_finish_line(circuit)
+        self._draw_checkpoints(circuit)
+        self._draw_boosts(circuit)
+        self._draw_special_blocks(circuit)
+
+    def _draw_special_blocks(self, circuit):
+        """Dessine les blocs à effet spécial."""
+
+        styles = {
+            "direction_lock": ((40, 120, 220), "↔"),
+            "brake_lock": ((210, 50, 50), "B"),
+            "engine_cut": ((140, 65, 200), "M"),
+            "reset": ((35, 160, 85), "R")
+        }
+
+        for special in circuit.special_areas:
+
+            rect = self._area_to_rect(special["area"])
+            color, symbol = styles[special["effect"]]
+
+            pygame.draw.rect(
+                self.screen, color, rect,
+                border_radius=4
+            )
+
+            pygame.draw.rect(
+                self.screen, (255, 255, 255),
+                rect, 2, border_radius=4
+            )
+
+            label = self.font.render(
+                symbol, True, (255, 255, 255)
+            )
+
+            self.screen.blit(
+                label,
+                label.get_rect(center=rect.center)
+            )
