@@ -3,7 +3,10 @@ from model.car import Car
 from model.circuit import Circuit
 from model.road_tile import RoadTile
 
-
+#à faire : 
+# - Docstrings
+# - gérer deux voitures (comprendre comment faire ??)
+# - gérer plusieurs circuits ??
 class GameModel:
 
     def __init__(self):
