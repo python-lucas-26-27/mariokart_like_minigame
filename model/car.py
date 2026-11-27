@@ -1,10 +1,12 @@
 import pygame
 import math as m
-from constants import (
-    CAR_ACCELERATION, CAR_ANGLE, CAR_WIDTH, CAR_HEIGHT, MAX_SPEED, TILE_SIZE, FPS, TRACTION_COEFF, DRIFT_COEFF
-)
+import os
+import constants as c
+from constants import PIXEL_PER_METER as ppm
+from model.tire import Tire
+from tools.degree_trig import sind, cosd
+from model.circuit import Circuit
 from road_tile import RoadTile
-
 
 class Car:
     """
@@ -17,7 +19,6 @@ class Car:
         angle:float --> l'angle que fait la voiture avec l'horizontal dans le sens trigonométrique
         sprite:pygame.Surface --> le visuel de la voiture
     """
-
     def __init__(self, start_col: int, start_row: int):
         """
         Initialisation de la voiture
@@ -26,8 +27,8 @@ class Car:
             start_col:int --> la colonne de départ de la voiture
             start_row:int --> la ligne de départ de la voiture
         """
-        self.x = start_col * TILE_SIZE + TILE_SIZE // 2
-        self.y = start_row * TILE_SIZE + TILE_SIZE // 2
+        self.x = start_col * c.TILE_SIZE + c.TILE_SIZE // 2
+        self.y = start_row * c.TILE_SIZE + c.TILE_SIZE // 2
         self.speed: float = 0.0
         self.angle: float = 0.0
         self.sprite = self.build_sprite()
@@ -37,7 +38,7 @@ class Car:
         Met à jour la vitesse de la voiture après accélération 
         en appuyant sur la touche du clavier correspondante
         """
-        self.speed += CAR_ACCELERATION if self.speed + CAR_ACCELERATION <= MAX_SPEED else 0#est positif
+        self.speed += c.CAR_ACCELERATION if self.speed + c.CAR_ACCELERATION <= c.MAX_SPEED else 0#est positif
     #à faire : toutes les autres actions
     
     def decelerate(self) -> None :
@@ -45,19 +46,19 @@ class Car:
         Met à jour la vitesse de la voiture après décélération
         en appuyant sur la touche de clavier correspondante
         """
-        self.speed -= CAR_ACCELERATION if self.speed - CAR_ACCELERATION > -MAX_SPEED else 0
+        self.speed -= c.CAR_ACCELERATION if self.speed - c.CAR_ACCELERATION > -c.MAX_SPEED else 0
     
     def turn_left(self) -> None :
         """
         Met à jour l'angle de la voiture quand le joueur tourne à gauche
         """
-        self.angle += CAR_ANGLE
+        self.angle += c.CAR_ANGLE
     
     def turn_right(self) -> None :
         """
         Met à jour l'angle de la voiture quand le joueur tourne à droite
         """
-        self.angle -= CAR_ANGLE
+        self.angle -= c.CAR_ANGLE
 
     def update_position(self) -> None:
         """
@@ -66,11 +67,11 @@ class Car:
         #à faire : le dérapage
         tile = self.model.road_tile
         ground_type = tile.get_ground_type()
-        friction = TRACTION_COEFF[ground_type]
-        drift = DRIFT_COEFF[ground_type]#needs previous measure of angle??
+        friction = c.TRACTION_COEFF[ground_type]
+        drift = c.DRIFT_COEFF[ground_type]#needs previous measure of angle??
         #plus le frottement est grand, moins on avance
-        self.x += m.cos(self.angle)*self.speed*(1-friction)/FPS
-        self.y += m.sin(self.angle)*self.speed*(1-friction)/FPS
+        self.x += m.cos(self.angle)*self.speed*(1-friction)/c.FPS
+        self.y += m.sin(self.angle)*self.speed*(1-friction)/c.FPS
 
     def build_sprite(self) -> pygame.Surface:
         """
@@ -80,8 +81,8 @@ class Car:
             pygame.Surface --> Une surface de pygame représentant la voiture
         """
         #à faire : un joli visuel
-        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        pygame.draw.rect(surf, (255, 0, 0), (0, 0, CAR_WIDTH,CAR_HEIGHT), border_radius=5)
+        surf = pygame.Surface((c.CAR_WIDTH, c.CAR_HEIGHT), pygame.SRCALPHA)
+        pygame.draw.rect(surf, (255, 0, 0), (0, 0, c.CAR_WIDTH, c.CAR_HEIGHT), border_radius=5)
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
@@ -95,4 +96,3 @@ class Car:
         #à voit si la voiture est un rectangle ou pas
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
-        return rotated, rect

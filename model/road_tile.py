@@ -26,7 +26,9 @@ class RoadTile:
         self.row = row
         self.ground_type: str | None = None
         self.sprite: pygame.Surface | None = None#sert pour les cases vides, hors du circuit, hors de la fenêtre?
-
+        # Bloc éventuellement présent sur la case
+        self.block = None
+        
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
         """
         Détermine le visuel (le terrain, éventuellement les objets) de la case 
@@ -50,4 +52,3 @@ class RoadTile:
         return self.sprite
     
     #à faire : def get_ground_type(self, tile_size:int = TILE_SIZE) --> str
-    #return une chaine de caractères correspondants à un type de terrain (dans GROUND_TYPE)

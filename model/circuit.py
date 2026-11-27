@@ -1,5 +1,8 @@
+import json
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
+from model.block import Block, Checkpoint, FinishLine, Spawn, Boost
+from model.block import( DirectionLock, BrakeLock, EngineCut, ResetBlock)
 
 
 class Circuit:
@@ -20,10 +23,25 @@ class Circuit:
             grid:list[list[RoadTile]] --> le visuel du circuit
         """
         self.grid = grid
-        self.rows = len(grid)
-        self.cols = len(grid[0]) if grid else 0
+        self.rows = len(grid) # Nombre total de lignes
+        self.cols = len(grid[0]) if grid else 0 # Nombre total de colonnes
+        self.name = ""
+        self.laps = 3
+        self.item_box_positions = []
+        self.checkpoint_areas = []
+        self.finish_area = None
+        self.boost_areas = []
+        self.special_areas = []
 
     def get_tile(self, col: int, row: int) -> RoadTile | None:
+        """ Récupération d'une tuile, va servir à déterminer l'interaction voiture / sol """
+
+        # On vérifie si la tuile est bien dans la matrice 2D
+        if 0 <= row < self.rows and 0 <= col < self.cols:
+            return self.grid[row][col]
+        return None 
+
+    def get_tile_at_pixel(self, px: float, py: float) -> RoadTile | None:
         """
         Récupère la case voulue tant qu'elle est dans les limite de la grille définie
         
@@ -35,25 +53,13 @@ class Circuit:
             RoadTile --> la case voulue si elle est dans la grille
             None --> si la case voulue n'est pas dans la grille du jeu
         """
-        if 0 <= row < self.rows and 0 <= col < self.cols:
-            return self.grid[row][col]
-        return None
 
-    def get_tile_at_pixel(self, px: float, py: float) -> RoadTile | None:
-        """
-        Récupère la case voulue si elle est dans la grille du jeu
-        
-        Args :
-            px:float --> la coordonnée selon x (en pixel) d'un élément se trouvant dans la case voulue
-            py:float --> la coordonnée selon y (en pixel) d'un élément se trouvant dans la case voulue
-        
-        Returns :
-            RoadTile --> la case voulue si elle se trouve dans la grille du jeu
-            None --> sinon
-        """
+        # On recalcule la cooordonnée de la tuile
         col = int(px // TILE_SIZE)
         row = int(py // TILE_SIZE)
-        return self.get_tile(col, row) if 0 <= row < self.rows and 0 <= col < self.cols else None
+
+        # On récupère la tuile associée à (x,y)
+        return self.get_tile(col, row)
 
     def pixel_width(self) -> int:
         """
@@ -72,3 +78,139 @@ class Circuit:
             int --> la hauteur voulue (en pixels)
         """
         return self.rows * TILE_SIZE
+    
+    def get_start_positions(self):
+        """Retourne les positions et angles de départ."""
+
+        positions = {}
+
+        for row in self.grid:
+            for tile in row:
+                if isinstance(tile.block, Spawn):
+                    positions[tile.block.player_id] = (
+                        (tile.col + 0.5) * TILE_SIZE,
+                        (tile.row + 0.5) * TILE_SIZE,
+                        tile.block.angle
+                    )
+
+        return positions
+
+    def get_checkpoints(self):
+        """Retourne les cases de chaque checkpoint."""
+
+        checkpoints = {}
+
+        for row in self.grid:
+            for tile in row:
+
+                if isinstance(tile.block, Checkpoint):
+
+                    checkpoint_id = tile.block.checkpoint_id
+
+                    if checkpoint_id not in checkpoints:
+                        checkpoints[checkpoint_id] = []
+
+                    checkpoints[checkpoint_id].append(
+                        (tile.col, tile.row)
+                    )
+
+        return checkpoints
+
+    def get_finish_line(self):
+        """Retourne les cases de la ligne d'arrivée."""
+
+        finish_tiles = []
+
+        for row in self.grid:
+            for tile in row:
+                if isinstance(tile.block, FinishLine):
+                    finish_tiles.append((tile.col, tile.row))
+
+        
+        return finish_tiles
+   
+    def set_block(self, col: int, row: int, block: Block) -> None:
+        """Place un bloc sur une case du circuit."""
+
+        tile = self.get_tile(col, row)
+
+        if tile is None:
+            raise ValueError("Position en dehors du circuit.")
+
+        tile.block = block
+
+    def set_block_area(self, col_start: int, row_start: int,
+                       col_end: int, row_end: int,
+                       block: Block) -> None:
+        """Place un même bloc sur une zone rectangulaire."""
+
+        if not (0 <= col_start <= col_end < self.cols
+                and 0 <= row_start <= row_end < self.rows):
+            raise ValueError("Zone de placement invalide.")
+
+        for row in range(row_start, row_end + 1):
+            for col in range(col_start, col_end + 1):
+                self.set_block(col, row, block)
+
+    def load_blocks(self, json_path: str) -> None:
+        """Charge la configuration et les blocs du circuit."""
+
+        with open(json_path, "r", encoding="utf-8") as file:
+            data = json.load(file)
+
+        self.name = data["name"]
+        self.laps = data["laps"]
+        self.checkpoint_areas = data["checkpoints"]
+        self.finish_area = data["finish_line"]["area"]
+        self.boost_areas = data["boosts"]
+
+        # Positions de départ
+        for spawn in data["spawns"]:
+            self.set_block(
+                spawn["col"],
+                spawn["row"],
+                Spawn(spawn["player_id"], spawn["angle"])
+            )
+
+        # Points de passage
+        for checkpoint in data["checkpoints"]:
+            self.set_block_area(
+                *checkpoint["area"],
+                Checkpoint(checkpoint["id"])
+            )
+
+        # Ligne d'arrivée
+        self.set_block_area(
+            *data["finish_line"]["area"],
+            FinishLine()
+        )
+
+        # Zones de boost
+        for boost in data["boosts"]:
+            self.set_block_area(
+                *boost["area"],
+                Boost(boost["multiplier"])
+            )
+
+        # Positions des cubes d'objets
+        self.item_box_positions = [
+            (item["x"], item["y"])
+            for item in data["item_boxes"]
+        ]
+                # Association des effets aux classes correspondantes
+        special_classes = {
+            "direction_lock": DirectionLock,
+            "brake_lock": BrakeLock,
+            "engine_cut": EngineCut,
+            "reset": ResetBlock
+        }
+
+        self.special_areas = data.get("special_blocks", [])
+
+        for special in self.special_areas:
+            block_class = special_classes[special["effect"]]
+
+            self.set_block_area(
+                *special["area"],
+                block_class()
+            )

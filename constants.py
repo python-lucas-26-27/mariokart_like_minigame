@@ -17,6 +17,10 @@ MAX_SPEED = 1#pixel par frame, vitesse maximale de la voiture
 class GameState:
     MENU = "menu"
     RACING = "racing"
+    TRACK_SELECT = "track_select"
+    LOADING = "loading"
+    PAUSE = "pause"
+    QUIT = "quit"
 
 #----- Terrains -----
 GROUND_TYPES = ["route","herbe","glace"]
@@ -27,6 +31,16 @@ TRACTION_COEFF = {"route": 0.7, "herbe": 0.9}
 #coefficient de dérapage pour différents types de terrain :
 #très bas pour la route, très haut pour la glace
 DRIFT_COEFF = {"route": 0.2, "glace": 0.9}
+FRICTION_COEFFS = [1.8 ,0.75,0,0.4] #route, herbe, mur, glace
+
+
+#Coefficients de la Magic Tire Equation
+PACEJKA_B_LONG = 10
+PACEJKA_C_LONG = 1.4
+PACEJKA_E_LONG = -1
+PACEJKA_B_LAT = 10
+PACEJKA_C_LAT = 1.3 #palier à environ 0.89 du pic
+PACEJKA_E_LAT = -2.2 #place le pic à un glissement d'environ 0.15, comme en longitudinal
 
 # --- Couleurs UI ---
 COLOR_BG = (15, 15, 25)
@@ -34,3 +48,4 @@ COLOR_TEXT = (240, 240, 240)
 COLOR_ACCENT = (255, 200, 0)
 COLOR_PANEL = (30, 30, 50)
 COLOR_PANEL_BORDER = (60, 60, 100)
+COLOR_HINT = (150, 150, 170)
