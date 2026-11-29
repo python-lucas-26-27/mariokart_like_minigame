@@ -13,6 +13,13 @@ class Circuit:
         grid:list[list[RoadTile]] --> un damier d'instances de la classe RoadTile (voir road_tile.py)
         rows:int --> nombre de lignes
         cols:int --> nombre de colones
+        name:str --> nom du circuit
+        laps:int --> nombre de tours à faire pour finir la partie
+        item_box_positions:list[tuple(int,int)] --> liste des positions (colonne,ligne) des items
+        checkpoint_areas:list[tuple(int,int)] --> liste des positions (colonne,ligne) des checkpoints
+        finish_area: ? --> ?
+        boost_area:list[tuple(int,int)] --> liste des positions (colonne, ligne) des boost
+        special_area:list[tuple(int,int)] --> liste des positions (colonne, ligne) des items spéciaux
     """
 
     def __init__(self,  grid: list[list[RoadTile]]):
@@ -20,7 +27,7 @@ class Circuit:
         Initialisation du circuit
         
         Args :
-            grid:list[list[RoadTile]] --> le visuel du circuit
+            grid:list[list[RoadTile]] --> le visuel?? du circuit
         """
         self.grid = grid
         self.rows = len(grid) # Nombre total de lignes
@@ -34,7 +41,17 @@ class Circuit:
         self.special_areas = []
 
     def get_tile(self, col: int, row: int) -> RoadTile | None:
-        """ Récupération d'une tuile, va servir à déterminer l'interaction voiture / sol """
+        """
+        Récupération d'une tuile
+        
+        Args :
+            col:int --> la colonne de la tuile à récupérer
+            row:int --> la ligne de la tuile à récupérer
+        
+        Returns :
+            RoadTile --> si la tuile est dans la grille du circuit
+            None --> sinon
+        """
 
         # On vérifie si la tuile est bien dans la matrice 2D
         if 0 <= row < self.rows and 0 <= col < self.cols:
@@ -46,8 +63,8 @@ class Circuit:
         Récupère la case voulue tant qu'elle est dans les limite de la grille définie
         
         Args :
-            col:int --> la coordonnée selon x (la colone) de la case voulue
-            row:int --> la coordonnée selon y (la ligne) de la case voulue
+            col:int --> la coordonnée selon x (la colone) en pixels de la case voulue
+            row:int --> la coordonnée selon y (la ligne) en pixels de la case voulue
             
         Returns :
             RoadTile --> la case voulue si elle est dans la grille
@@ -80,8 +97,16 @@ class Circuit:
         return self.rows * TILE_SIZE
     
     def get_start_positions(self):
-        """Retourne les positions et angles de départ."""
-
+        """
+        Retourne les positions et angles de départ des voitures
+        
+        Returns :
+            dict[Car: tuple(int,int,float)] --> un dictionnaire mettant en correspondance une voiture
+                                                avec sa position de départ, définie par 
+                                                sa colonne, sa ligne, son angle
+        """
+        #?? soit on défini la position de départ pour la voiture, soit pour le circuit, mais forcément un des deux
+        #tu définis une tile comme celle où la voiture apparaît ?
         positions = {}
 
         for row in self.grid:
@@ -193,11 +218,9 @@ class Circuit:
             )
 
         # Positions des cubes d'objets
-        self.item_box_positions = [
-            (item["x"], item["y"])
-            for item in data["item_boxes"]
-        ]
-                # Association des effets aux classes correspondantes
+        self.item_box_positions = [(item["x"], item["y"]) for item in data["item_boxes"]]
+                
+        # Association des effets aux classes correspondantes
         special_classes = {
             "direction_lock": DirectionLock,
             "brake_lock": BrakeLock,

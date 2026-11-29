@@ -1,54 +1,88 @@
+
+# Kart-Engine v2.3
 import pygame
-from constants import TILE_SIZE, GROUND_TYPES
+from constants import TILE_SIZE
+from tools.track_converter import references
 
 
 class RoadTile:
-    """
-    Représente une case du circuit
-    
-    Attributes :
-        col:int --> la colonne dans le damier du circuit de la case
-        row:int --> la ligne dans le damier du cricuit de la case
-        type:str --> type de terrain, doit être dans une liste de terrains
-        sprite:pygame.Surface --> surface pygame représentant le visuel de la case
-    """
+    """Représente une case du circuit."""
 
-    def __init__(self, col: int, row: int):
-        """
-        Initialisation de la case
-        
-        Args :
-            col:int --> la coordonnée selon x de la case (sa colonne)
-            row:int --> la coordonnée selon y de la case (sa ligne)
-        """
-        #à faire : vérifier que les ligne et colonne ne dépasse pas la fenêtre de jeu
+    def __init__(self, col: int, row: int, road_type: int = 0):
         self.col = col
         self.row = row
-        self.ground_type: str | None = None
-        self.sprite: pygame.Surface | None = None#sert pour les cases vides, hors du circuit, hors de la fenêtre?
+        self.road_type = road_type
+        self.sprite: pygame.Surface | None = None
+
         # Bloc éventuellement présent sur la case
         self.block = None
-        
+        terrain_class = TERRAIN_CLASSES.get(road_type)
+        self.terrain = terrain_class() if terrain_class else None
+
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
-        """
-        Détermine le visuel (le terrain, éventuellement les objets) de la case 
-        afin de déterminer les effets du terrain sur la voiture
-        
-        Args :
-            tile_size:int --> la taille d'un côté de la case, carrée
-            
-        Returns :
-            pygame.Surface --> le visuel de la case
-        """
-        #à faire : définir des terrains, ajouter un argument pour le type de terrain
-        # les frottements, le dérapage
+        """Retourne la représentation graphique de la case."""
         if self.sprite and self.sprite.get_width() == tile_size:
             return self.sprite
+
         surface = pygame.Surface((tile_size, tile_size))
-        surface.fill((80, 80, 90))
-        pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 2)
+        surface.fill(references[self.road_type])
+
+        r, g, b = references[self.road_type]
+
+        pygame.draw.rect(
+            surface,
+            (max(0, r - 10), max(0, g - 10), max(0, b - 10)),
+            surface.get_rect(),
+            2
+        )
 
         self.sprite = surface
         return self.sprite
-    
-    #à faire : def get_ground_type(self, tile_size:int = TILE_SIZE) --> str
+
+
+class Terrain:
+    """Classe parente des différents type de terrain"""
+
+    def __init__(self, traction, grip, drift_friction):
+        self.traction = traction
+        self.grip = grip
+        self.drift_friction = drift_friction
+
+"tu trouveras les différentes valeurs dans chacune des classes ci-dessous"
+class Asphalt(Terrain):
+    """Terrain de route [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__(traction=1.0,grip=0.95,drift_friction=0.85)
+
+
+class Grass(Terrain):
+    """Terrain d'herbe. [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__(traction=0.65,grip=0.50,drift_friction=0.70)
+
+
+class Dirt(Terrain):
+    """Terrain de terre. [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__(traction=0.55,grip=0.35, drift_friction=0.40)
+
+
+class Ice(Terrain):
+    """Terrain de glace. [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__( traction=0.25,grip=0.08,drift_friction=0.02 )
+
+
+class Void(Terrain):
+    """Terrain vide entraînant une réinitialisation. [TERRA-7]"""
+
+    def __init__(self):
+        super().__init__(traction=0.0,grip=0.0,drift_friction=0.0)
+
+
+TERRAIN_CLASSES = { 0: Asphalt,1: Grass,2: None,   # Mur : collision à gérer séparément
+    3: Ice,4: Dirt,5: Void}

@@ -1,3 +1,5 @@
+import pygame
+
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 768
 FPS = 60#frame per second
@@ -14,7 +16,27 @@ CAR_HEIGHT = 50
 
 MAX_SPEED = 1#pixel par frame, vitesse maximale de la voiture
 
+#met en correspondance une touche avec une action.
+#ex : {flèche du haut : accélérer, flèche du bas : freiner, d : tourner à droite}
+MAP_1 = {
+    pygame.K_UP:     "accelerate",
+    pygame.K_DOWN:   "decelerate",
+    pygame.K_LEFT:   "left",
+    pygame.K_RIGHT:  "right"
+}
+
+MAP_2 = {
+    pygame.K_d:      "right",
+    pygame.K_q:      "left",
+    pygame.K_s:      "decelerate",
+    pygame.K_z:      "accelerate"
+}
+
 class GameState:
+    """
+    Représente l'état du jeu : si on est sur le fenêtre du menu ("menu"), en pleine course ("racing"), 
+    en pause ("pause"), etc.
+    """
     MENU = "menu"
     RACING = "racing"
     TRACK_SELECT = "track_select"

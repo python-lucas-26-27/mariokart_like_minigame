@@ -23,19 +23,37 @@ def track_name(file_name: str):
 
 
 class Menu(ABC):
-    """Classe pour un menu générique"""
+    """
+    Classe pour un menu générique
+    
+    Attributes :
+        game_model:GameModel --> le model du jeu
+        options:list[str] --> liste des options affichées sur les boutons du menu
+        selected:int --> index du bouton selectionné
+    """
 
     title: str = ""
 
     def __init__(self, game_model, options: list[str]):
-        """Crée le menu à partir du modèle et de ses options"""
+        """
+        Crée le menu à partir du modèle et de ses options
+        
+        Args :
+            game_model:GameModel --> le modèle du jeu
+            options:list[str] --> les options
+        """
         self.game_model = game_model  #Modèle sur lequel agit le menu (pour changer d'état, lancer la course...)
         self.options = options  #Textes affichés sur les boutons
         self.selected = 0  #On commence dans la liste de choix au premier, donc 0 de la liste
 
     def move(self, delta: int):
-        """Déplacement du curseur dans la liste d'options du menu"""
-        self.selected = (self.selected + delta) % len(self.options)  #On fait ça pour gérer le bouclage : quand on arrive à la dernière option, continuer refait passer sur la première
+        """
+        Déplacement du curseur dans la liste d'options du menu
+        
+        Args :
+            delta:int --> la différence d'indices entre l'option souhaitée et l'option selectionnée
+        """
+        self.selected = (self.selected + delta) % len(self.options)#On fait ça pour gérer le bouclage : quand on arrive à la dernière option, continuer refait passer sur la première
 
     @abstractmethod
     def select(self):
@@ -69,18 +87,23 @@ class MainMenu(Menu):
 
 
 class TrackMenu(Menu):
-    """Choix du circuit parmi les cartes du dossier des circuits"""
+    """
+    Choix du circuit parmi les cartes du dossier des circuits
+    
+    Attributes :
+        tracks:list[path] --> liste d'image correspondant à des circuits
+    """
 
     title = "Choix du circuit"
 
     def __init__(self, game_model):
         names = sorted(n for n in os.listdir(TRACKS_DIRECTORY)
-                       if n.lower().endswith(".png") and not n.lower().endswith("_texture.png"))  #On garde les cartes, pas les textures
+                       if n.lower().endswith(".png") and not n.lower().endswith("_texture.png"))#On garde les cartes, pas les textures
         self.tracks = [os.path.join(TRACKS_DIRECTORY, n) for n in names]
         super().__init__(game_model, [track_name(n) for n in names])
 
     def select(self):
-        self.game_model.prepare_race(self.tracks[self.selected])  #La course est chargée à l'écran suivant
+        self.game_model.load_circuit(self.tracks[self.selected])#La course est chargée à l'écran suivant
 
     def back(self):
         self.game_model.change_state(GameState.MENU)

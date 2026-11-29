@@ -1,22 +1,5 @@
 import pygame
 
-#met en correspondance une touche avec une action.
-#ex : {flèche du haut : accélérer, flèche du bas : freiner, d : tourner à droite}
-MAPPING = {
-    pygame.K_UP:     "accelerate",
-    pygame.K_DOWN:   "decelerate",
-    pygame.K_LEFT:   "left",
-    pygame.K_RIGHT:  "right"
-}
-
-MAPPING_2 = {
-    pygame.K_d:      "right",
-    pygame.K_q:      "left",
-    pygame.K_s:      "decelerate",
-    pygame.K_z:      "accelerate"
-}
-
-
 class InputHandler:
     """
     Définie l'action prise pour un joueur lorsqu'une touche du clavier est pressée
@@ -26,11 +9,15 @@ class InputHandler:
                                                     action dans le jeu pour un joueur.
     """
 
-    def __init__(self):
+    def __init__(self,keymap:dict[pygame.key.keycode : str]):
         """
         Initialise la classe
+        
+        Args : 
+            keymap:dict[pygame.key.keycode : str] --> l'action à réaliser lorsqu'un jour presse une de
+                                                    ses touches
         """
-        self.mapping = MAPPING
+        self.mapping = keymap
 
     def get_inputs(self) -> dict:
         """
