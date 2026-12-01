@@ -3,15 +3,18 @@ import math as m
 import os
 import constants as c
 #from model.tire import Tire
-from tools.degree_trig import sind, cosd
 from model.circuit import Circuit
 from model.road_tile import RoadTile
 from model.game_model import GameModel
 
+#plus le frottement est grand, moins on avance
+#plus la traction est grande, plus il est facile d'accélérer
 def dx(traction,friction,angle,speed):
+    angle = m.radians(angle)
     return traction*m.cos(angle)*speed*(1-friction)/c.FPS
 
 def dy(traction,friction,angle,speed):
+    angle = m.radians(angle)
     return traction*m.sin(angle)*speed*(1-friction)/c.FPS
 
 class Car:
@@ -70,6 +73,9 @@ class Car:
         Met à jour l'angle de la voiture quand le joueur tourne à droite
         """
         self.angle -= c.CAR_ANGLE
+        
+    def use_item(self) -> None:
+        None
 
     def update_position(self) -> None:
         """
@@ -85,8 +91,6 @@ class Car:
         (rot_sprite,rect) = self.get_rotated_sprite()
         self.sprite = rot_sprite
         
-        #plus le frottement est grand, moins on avance
-        #plus la traction est grande, plus il est facile d'accélérer
         DX = dx(traction,friction,self.angle,self.speed)
         DY = dy(traction,friction,self.angle,self.speed)
         

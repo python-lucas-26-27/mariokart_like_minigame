@@ -22,14 +22,20 @@ MAP_1 = {
     pygame.K_UP:     "accelerate",
     pygame.K_DOWN:   "decelerate",
     pygame.K_LEFT:   "left",
-    pygame.K_RIGHT:  "right"
+    pygame.K_RIGHT:  "right",
+    pygame.K_SPACE:  "item",
+    pygame.K_ESCAPE: "pause",
+    pygame.K_F11:    "full_screen"
 }
 
 MAP_2 = {
     pygame.K_d:      "right",
     pygame.K_q:      "left",
     pygame.K_s:      "decelerate",
-    pygame.K_z:      "accelerate"
+    pygame.K_z:      "accelerate",
+    pygame.K_BREAK:  "item",
+    pygame.K_ESCAPE: "pause",
+    pygame.K_F11:    "full_screen"
 }
 
 class GameState:
@@ -40,7 +46,6 @@ class GameState:
     MENU = "menu"
     RACING = "racing"
     TRACK_SELECT = "track_select"
-    LOADING = "loading"
     PAUSE = "pause"
     QUIT = "quit"
 

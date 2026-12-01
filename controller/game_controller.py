@@ -29,30 +29,43 @@ class GameController:
         Initialise une instance de la classe
         """
         
-        self.screen = pygame.display.set_mode((c.WINDOW_WIDTH, c.WINDOW_HEIGHT), pygame.SCALED | pygame.RESIZABLE)# Création de la fenêtre graphique (SCALED : l'image s'adapte à la taille de la fenêtre)
-        self.clock = pygame.time.Clock()#le temps
+        self.screen = pygame.display.set_mode((c.WINDOW_WIDTH, c.WINDOW_HEIGHT), pygame.SCALED | pygame.RESIZABLE)#SCALED : l'image s'adapte à la taille de la fenêtre
+        self.clock = pygame.time.Clock()
         self.model = GameModel()
-        self.view = GameView(self.screen)#le visuel
+        self.view = GameView(self.screen)
         self.input_handlers = [InputHandler(keybinds) for keybinds in self.model.keybinds]#gestion des touches pour chaque joueur
-        self.audio_handler = AudioController(self.model)#l'audio
+        self.audio_handler = AudioController(self.model)
         self.running = True
 
-
-    def run(self) -> None:
+    def apply_input(self, car, player_input) -> None:
         """
-        Met à jour le jeu en appliquant les actions prises depuis les touches du clavier
+        Applique à la voiture l'action d'une touche d'un joueur
         
-        Output
-        -----------------
-        None
+        Parameters
+        --------------------
+        car:GameModel.car --> la voiture d'un joueur
+        player_input:dict[str:bool] --> dictionnaire contenant un masque booléen pour chaque action, 
+                                    la seule à True étant celle corresponant à la touche pressée
         """
-        while self.running:
-            self.handle_events()
-            self.update()
-            self.render()
-            self.music()
-            self.clock.tick(c.FPS)
-            
+        #items ? autres ?
+        if "accelerate" in player_input and player_input["accelerate"] :
+            car.accelerate()
+        elif "decelerate" in player_input and player_input["decelerate"] :
+            car.decelerate()
+        elif "left" in player_input and player_input["left"] :
+            car.turn_left()
+        elif "right" in player_input and player_input["right"] :
+            car.turn_right()
+        elif "item" in player_input and player_input["item"]:
+            car.use_item()
+        elif "pause" in player_input and player_input["pause"]:
+            self.model.change_state(c.GameState.PAUSE)
+        # elif "full_screen" in player_input and player_input["full_screen"]:
+        #     try:
+        #         pygame.display.toggle_fullscreen()
+        #     except pygame.error:
+        #         print("Plein écran non disponible")  #pour handle si pas possible de passer en plein écran sans faire crash le jeu
+     
 
     def handle_events(self) -> None:
         """
@@ -81,44 +94,21 @@ class GameController:
         Output
         ----------------
         None
-        """
-
-        #pas dans handle_keydown()
-        # if key == pygame.K_F11:  #Passage en plein écran (si on fait F11)
-        #     try:
-        #         pygame.display.toggle_fullscreen()
-        #     except pygame.error:
-        #         print("Plein écran non disponible")  #pour handle si pas possible de passer en plein écran sans faire crash le jeu
-        #     return
+        """ 
         
-        #suffisant??
+        #suffisant ??
         self.update()
 
     def handle_menu(self) -> None:
         """
         gère les touches pressées lorsquon se trouve dans le menu
         """
-        #ne devrait pas plutôt être dans menu.py ou dans input_handler.py ??
+        
         key = pygame.key.get_pressed()
         menu = self.model.menu
-        if menu is not None:  #Si on est dans un menu
+        if menu is not None:#si on a bien un menu
             self.handle_menu_key(menu, key)
-        #à mettre dans model.py --> handle model.state
-        elif self.model.state == c.GameState.RACING and key == pygame.K_ESCAPE:  #Pas de menu en course : Echap ouvre la pause
-            self.model.change_state(c.GameState.PAUSE)
-        elif self.model.state == c.GameState.RACING:
-            for index, handler in enumerate(self.input_handlers):
-                if handler.is_item_key(key):
-                    self.model.use_item(index)
 
-        if self.model.state == c.GameState.LOADING:
-            self.render()#mettre un temps de load ??
-            self.model.change_state(c.GameState.RACING)
-
-        #utile ??
-        if self.model.state == c.GameState.QUIT:  #Le menu a demandé à quitter : c'est le contrôleur qui arrête le jeu
-            self.quit()
-     
     def handle_menu_key(self, menu, key: int) -> None:
         """
         Met en action la touche du menu qui est pressée
@@ -139,46 +129,11 @@ class GameController:
             menu.select()
         elif key == pygame.K_ESCAPE:
             menu.back()
+            
+    def music():
+        #à faire ?
+        None
                     
-
-    def update(self) -> None:
-        """
-        Met à jour les attributs de la voiture en fonction des touches pressées
-        """
-        if self.model.state != c.GameState.RACING:
-            return
-
-        for car, handler in zip(self.model.car, self.input_handlers):
-            player_input = handler.get_inputs() #ditionnaire booléen avec toutes les actions possibles, seule l'action choisie est à True
-            self.apply_input(car, player_input)
-        self.model.update(self.audio_handler)#met à jour le jeu
-
-    def apply_input(self, car, player_input) -> None:
-        """
-        Applique à la voiture l'action d'une touche
-        
-        Parameters
-        --------------------
-        car:GameModel.car --> la voiture d'un joueur
-        player_input:dict[str:bool] --> dictionnaire contenant un masque booléen pour chaque action, 
-                                la seule à True étant celle corresponant à la touche pressée
-        """
-        
-        if "accelerate" in player_input and player_input["accelerate"] :
-            car.accelerate()
-        elif "decelerate" in player_input and player_input["decelerate"] :
-            car.decelerate()
-        elif "left" in player_input and player_input["left"] :
-            car.turn_left()
-        elif "right" in player_input and player_input["right"] :
-            car.turn_right()
-
-    def render(self) -> None:
-        """
-        Dessine le modèle
-        """
-        self.view.draw(self.model)
-
     def quit(self) -> None:
         """
         Quitte le jeu
@@ -186,3 +141,47 @@ class GameController:
         self.running = False
         pygame.quit()
         sys.exit()
+
+    def render(self) -> None:
+        """
+        Dessine le modèle
+        """
+        self.view.draw(self.model)
+
+    def run(self) -> None:
+        """
+        Met à jour le jeu en appliquant les actions prises depuis les touches du clavier
+        
+        Output
+        -----------------
+        None
+        """
+        while self.running:
+            self.handle_events()
+            self.update()
+            self.render()
+            self.music()
+            self.clock.tick(c.FPS)
+    
+    def update(self) -> None:
+        """
+        Met à jour les attributs de la voiture en fonction des touches pressées
+        """
+        #si dans une partie
+        if self.model.state == c.GameState.RACING:
+            for car, handler in zip(self.model.car, self.input_handlers):
+                player_input = handler.get_inputs()#ditionnaire booléen avec toutes les actions possibles, seule l'action choisie est à True
+                self.apply_input(car, player_input)
+        #si dans le menu
+        if self.model.state == c.GameState.MENU:
+            self.handle_menu()
+
+        #si en pause
+        if self.model.state == c.GameState.PAUSE:
+            self.handle_menu()#le screen pause est un menu
+        
+        #si in quitte
+        if self.model.state == c.GameState.QUIT:
+            self.quit()
+
+        self.model.update(self.audio_handler)#met à jour le jeu

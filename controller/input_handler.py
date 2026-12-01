@@ -5,17 +5,19 @@ class InputHandler:
     Définie l'action prise pour un joueur lorsqu'une touche du clavier est pressée
     
     Attributes
-        mapping:dict(pygame.key.keycode : str) --> met en correspondance une touche d'un clavier avec
-                                                    action dans le jeu pour un joueur.
+    ------------------
+    mapping:dict(pygame.key.keycode : str) --> met en correspondance une touche d'un clavier avec
+                                            action dans le jeu pour un joueur.
     """
 
     def __init__(self,keymap:dict[pygame.key.key_code : str]):
         """
         Initialise la classe
         
-        Args : 
-            keymap:dict[pygame.key.keycode : str] --> l'action à réaliser lorsqu'un jour presse une de
-                                                    ses touches
+        Parameters
+        ----------------
+        keymap:dict[pygame.key.keycode : str] --> l'action à réaliser lorsqu'un jour presse une de
+                                                ses touches
         """
         self.mapping = keymap
 
@@ -23,11 +25,12 @@ class InputHandler:
         """
         Donne l'action à réaliser lorsqu'une touche est pressée
 
-        Returns:
-            dict: dictionnaire booléen des actions possibles. L'action a réaliser est 
+        Output
+        --------------
+        dict: dictionnaire booléen des actions possibles. L'action a réaliser est 
                     la seule dont la valeur est True
         """
-        #menu ??
+        
         keys = pygame.key.get_pressed()
         p = {action: False for action in self.mapping.values()}
 

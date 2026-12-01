@@ -26,10 +26,11 @@ class Menu(ABC):
     """
     Classe pour un menu générique
     
-    Attributes :
-        game_model:GameModel --> le model du jeu
-        options:list[str] --> liste des options affichées sur les boutons du menu
-        selected:int --> index du bouton selectionné
+    Attributes
+    ----------------
+    game_model:GameModel --> le model du jeu
+    options:list[str] --> liste des options affichées sur les boutons du menu
+    selected:int --> index du bouton selectionné
     """
 
     title: str = ""

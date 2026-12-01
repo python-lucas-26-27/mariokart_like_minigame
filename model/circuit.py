@@ -9,17 +9,18 @@ class Circuit:
     """
     Représente un circuit
     
-    Attributes :
-        grid:list[list[RoadTile]] --> un damier d'instances de la classe RoadTile (voir road_tile.py)
-        rows:int --> nombre de lignes
-        cols:int --> nombre de colones
-        name:str --> nom du circuit
-        laps:int --> nombre de tours à faire pour finir la partie
-        item_box_positions:list[tuple(int,int)] --> liste des positions (colonne,ligne) des items
-        checkpoint_areas:list[tuple(int,int)] --> liste des positions (colonne,ligne) des checkpoints
-        finish_area: ? --> ?
-        boost_area:list[tuple(int,int)] --> liste des positions (colonne, ligne) des boost
-        special_area:list[tuple(int,int)] --> liste des positions (colonne, ligne) des items spéciaux
+    Attributes
+    -----------------
+    grid:list[list[RoadTile]] --> un damier d'instances de la classe RoadTile (voir road_tile.py)
+    rows:int --> nombre de lignes
+    cols:int --> nombre de colones
+    name:str --> nom du circuit
+    laps:int --> nombre de tours à faire pour finir la partie
+    item_box_positions:list[tuple(int,int)] --> liste des positions (colonne,ligne) des items
+    checkpoint_areas:list[tuple(int,int)] --> liste des positions (colonne,ligne) des checkpoints
+    finish_area: ? --> ?
+    boost_area:list[tuple(int,int)] --> liste des positions (colonne, ligne) des boost
+    special_area:list[tuple(int,int)] --> liste des positions (colonne, ligne) des items spéciaux
     """
 
     def __init__(self,  grid: list[list[RoadTile]], name:str):

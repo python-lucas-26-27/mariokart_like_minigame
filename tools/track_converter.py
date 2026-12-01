@@ -10,15 +10,15 @@ import os
 import pygame
 from constants import GRID_COLS, GRID_ROWS, TILE_SIZE
 
-# Couleurs de référence des différents terrains
-references = [
-    (48, 48, 48),    # 0 : Route
-    (0, 255, 0),     # 1 : Herbe
-    (127, 51, 0),    # 2 : Mur
-    (0, 255, 255),   # 3 : Glace
-    (197, 139, 67),  # 4 : Terre
-    (16, 16, 37)     # 5 : Vide
-]
+# Couleurs de référence des différents terrains, dans terrains_classes
+references = {
+    0 : (48, 48, 48),
+    1 : (0, 255, 0),
+    2 : (127, 51, 0),
+    3 : (0, 255, 255),
+    4 : (197, 139, 67),
+    5 : (16, 16, 37)
+}
 
 
 def convert_track(chosen_track_path: str) -> list[list[int]]:
@@ -30,18 +30,13 @@ def convert_track(chosen_track_path: str) -> list[list[int]]:
     Pour chaque tuile, la couleur moyenne (r, g, b) est comparée
     aux couleurs de référence par somme des erreurs au carré.
 
-    Args:
-        chosen_track_path: chemin de l'image du circuit (PNG 24 ou 32 bits).
+    Parameters
+    -------------------------
+    chosen_track_path:str --> chemin de l'image du circuit (PNG 24 ou 32 bits).
 
-    Returns:
-        Matrice de GRID_ROWS lignes et GRID_COLS colonnes.
-        IDs :
-        0 = route
-        1 = herbe
-        2 = mur
-        3 = glace
-        4 = terre
-        5 = vide
+    Output
+    -------------------------
+    list[list[int]] --> Matrice de GRID_ROWS lignes et GRID_COLS colonnes
     """
 
     image = pygame.image.load(chosen_track_path)
