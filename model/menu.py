@@ -38,9 +38,10 @@ class Menu(ABC):
         """
         Crée le menu à partir du modèle et de ses options
         
-        Args :
-            game_model:GameModel --> le modèle du jeu
-            options:list[str] --> les options
+        Parameters
+        ---------------
+        game_model:GameModel --> le modèle du jeu
+        options:list[str] --> les options
         """
         self.game_model = game_model  #Modèle sur lequel agit le menu (pour changer d'état, lancer la course...)
         self.options = options  #Textes affichés sur les boutons
@@ -50,8 +51,9 @@ class Menu(ABC):
         """
         Déplacement du curseur dans la liste d'options du menu
         
-        Args :
-            delta:int --> la différence d'indices entre l'option souhaitée et l'option selectionnée
+        Parameters
+        ----------------
+        delta:int --> la différence d'indices entre l'option souhaitée et l'option selectionnée
         """
         self.selected = (self.selected + delta) % len(self.options)#On fait ça pour gérer le bouclage : quand on arrive à la dernière option, continuer refait passer sur la première
 
@@ -90,8 +92,9 @@ class TrackMenu(Menu):
     """
     Choix du circuit parmi les cartes du dossier des circuits
     
-    Attributes :
-        tracks:list[path] --> liste d'image correspondant à des circuits
+    Attributes
+    ----------------
+    tracks:list[path] --> liste d'image correspondant à des circuits
     """
 
     title = "Choix du circuit"

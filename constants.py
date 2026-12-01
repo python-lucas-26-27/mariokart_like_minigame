@@ -45,16 +45,19 @@ class GameState:
     QUIT = "quit"
 
 #----- Terrains -----
-GROUND_TYPES = ["route","herbe","glace"]
-#coefficient de traction pour différents types de terrain : 
-# très bas pour la glace, très haut pour le sable ou l'herbe
+#types de terrains
+GROUND_TYPES = ["route","herbe","glace","terre","mur","vide"]
+#coefficients de traction pour différents types de terrain : 
+# très bas pour la glace, haut pour la route où on adhère bien
+#très haut pour l'herbe où il est difficile d'avancer
 # compris entre 0 et 1
-TRACTION_COEFF = {"route": 0.7, "herbe": 0.9}
-#coefficient de dérapage pour différents types de terrain :
+TRACTION_COEFF = {"route": 1., "herbe": 0.65, "terre":0.55, "glace":0.25, "vide":0., "mur":0.4}
+#coefficients de dérapage pour différents types de terrain :
 #très bas pour la route, très haut pour la glace
-DRIFT_COEFF = {"route": 0.2, "glace": 0.9}
-FRICTION_COEFFS = [1.8 ,0.75,0,0.4] #route, herbe, mur, glace
-
+DRIFT_COEFF = {"route": 0.1, "glace": 0.92, "herbe": 0.5, "terre":0.65, "vide":0., "mur":0.05}
+#coefficients de frottements pour différents types de terrains :
+#très bas pour la glace où on glisse, très haut pour la route ou l'herbe
+FRICTION_COEFFS = {"route":0.85 , "herbe":0.7, "mur":0.05, "glace":0.4, "terre": 0.4, "vide":0.}
 
 #Coefficients de la Magic Tire Equation
 PACEJKA_B_LONG = 10

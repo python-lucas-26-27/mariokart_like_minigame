@@ -2,36 +2,47 @@ import pygame
 import math as m
 import os
 import constants as c
-from constants import PIXEL_PER_METER as ppm
-from model.tire import Tire
+#from model.tire import Tire
 from tools.degree_trig import sind, cosd
 from model.circuit import Circuit
-from road_tile import RoadTile
+from model.road_tile import RoadTile
+from model.game_model import GameModel
+
+def dx(traction,friction,angle,speed):
+    return traction*m.cos(angle)*speed*(1-friction)/c.FPS
+
+def dy(traction,friction,angle,speed):
+    return traction*m.sin(angle)*speed*(1-friction)/c.FPS
 
 class Car:
     """
     Représente une voiture d'un joueur
     
-    Attributes:
-        x:float --> position selon l'axe des x (quelle colonne) de la voiture
-        y:float --> position selon l'axe des y (quelle ligne) de la voiture
-        speed:float --> la vitesse de la voiture
-        angle:float --> l'angle que fait la voiture avec l'horizontal dans le sens trigonométrique
-        sprite:pygame.Surface --> le visuel de la voiture
+    Attributes
+    ----------------
+    x:float --> position selon l'axe des x (quelle colonne) de la voiture
+    y:float --> position selon l'axe des y (quelle ligne) de la voiture
+    speed:float --> la vitesse de la voiture
+    angle:float --> l'angle que fait la voiture avec l'horizontal dans le sens trigonométrique
+    sprite:pygame.Surface --> le visuel de la voiture
     """
-    def __init__(self, start_col: int, start_row: int):
+    def __init__(self, start_col: int, start_row: int, start_angle: float, model: GameModel):
         """
         Initialisation de la voiture
         
-        Args :
-            start_col:int --> la colonne de départ de la voiture
-            start_row:int --> la ligne de départ de la voiture
+        Parameters
+        ----------------
+        start_col:int --> la colonne de départ de la voiture
+        start_row:int --> la ligne de départ de la voiture
+        start_angle:float --> l'angle de départ en radians, angle de 0 lorsque la voiture est
+                            alignée avec l'horizontale
         """
         self.x = start_col * c.TILE_SIZE + c.TILE_SIZE // 2
         self.y = start_row * c.TILE_SIZE + c.TILE_SIZE // 2
         self.speed: float = 0.0
-        self.angle: float = 0.0
+        self.angle: float = start_angle
         self.sprite = self.build_sprite()
+        self.model: GameModel = model
 
     def accelerate(self) -> None:
         """
@@ -64,21 +75,42 @@ class Car:
         """
         Met à jour la position de la voiture à partir de sa vitesse
         """
-        #à faire : le dérapage
-        tile = self.model.road_tile
-        ground_type = tile.get_ground_type()
-        friction = c.TRACTION_COEFF[ground_type]
-        drift = c.DRIFT_COEFF[ground_type]#needs previous measure of angle??
+        
+        tile = self.model.circuit.get_tile(self.x,self.y)
+        ground_type = tile.road_type
+        friction = ground_type.friction
+        traction = ground_type.traction
+        drift = ground_type.drift
+        
+        (rot_sprite,rect) = self.get_rotated_sprite()
+        self.sprite = rot_sprite
+        
         #plus le frottement est grand, moins on avance
-        self.x += m.cos(self.angle)*self.speed*(1-friction)/c.FPS
-        self.y += m.sin(self.angle)*self.speed*(1-friction)/c.FPS
+        #plus la traction est grande, plus il est facile d'accélérer
+        DX = dx(traction,friction,self.angle,self.speed)
+        DY = dy(traction,friction,self.angle,self.speed)
+        
+        #plus le drift est grand, plus il est facile de déraper
+        #on n'aligne plus le déplacement avec l'angle de la voiture, mais en fonction du drift :
+        #si on tourne à gauche, on veut se déplacer comme si l'angle était plus vers la droite
+        #si on tourne à droite, on veut se déplacer comme si l'angle était plus vers la gauche
+        turn_left = (DX>=0 and DY<=0) | (DY>=0 and DX<=0)
+        turn_right = (DX>0 and DY>0) | (DX<0 and DY<0)
+        if turn_left :
+            angle = (1-drift)*self.angle
+        elif turn_right :
+            angle = (1+drift)*self.angle
+        
+        self.x += dx(traction,friction,angle,self.speed)
+        self.y += dy(traction,friction,angle,self.speed)
 
     def build_sprite(self) -> pygame.Surface:
         """
         Construit le visuel de la voiture
         
-        Returns :
-            pygame.Surface --> Une surface de pygame représentant la voiture
+        Output
+        ------------
+        pygame.Surface --> Une surface de pygame représentant la voiture
         """
         #à faire : un joli visuel
         surf = pygame.Surface((c.CAR_WIDTH, c.CAR_HEIGHT), pygame.SRCALPHA)
@@ -89,10 +121,13 @@ class Car:
         """
         Oriente la voiture selon son angle (défini dans l'initialisation)
         
-        Returns :
+        Output
+        ------------
+        tuple:
             pygame.Surface --> surface pygame représentant la voiture orientée selon son angle
             pygame.Rect --> la place dans le damier du jeu que la voiture occupe
         """
-        #à voit si la voiture est un rectangle ou pas
+        #à voir si la voiture est un rectangle ou pas
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
+        return (rotated,rect)

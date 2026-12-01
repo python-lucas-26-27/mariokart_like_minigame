@@ -22,17 +22,19 @@ class Circuit:
         special_area:list[tuple(int,int)] --> liste des positions (colonne, ligne) des items spéciaux
     """
 
-    def __init__(self,  grid: list[list[RoadTile]]):
+    def __init__(self,  grid: list[list[RoadTile]], name:str):
         """
         Initialisation du circuit
         
-        Args :
-            grid:list[list[RoadTile]] --> le visuel?? du circuit
+        Parameters
+        ---------------
+        grid:list[list[RoadTile]] --> le visuel?? du circuit
+        name:str --> le nom de fichier .png représentant le cicuit
         """
         self.grid = grid
         self.rows = len(grid) # Nombre total de lignes
         self.cols = len(grid[0]) if grid else 0 # Nombre total de colonnes
-        self.name = ""
+        self.name = name
         self.laps = 3
         self.item_box_positions = []
         self.checkpoint_areas = []
@@ -44,13 +46,15 @@ class Circuit:
         """
         Récupération d'une tuile
         
-        Args :
-            col:int --> la colonne de la tuile à récupérer
-            row:int --> la ligne de la tuile à récupérer
+        Parameters
+        -----------------
+        col:int --> la colonne de la tuile à récupérer
+        row:int --> la ligne de la tuile à récupérer
         
-        Returns :
-            RoadTile --> si la tuile est dans la grille du circuit
-            None --> sinon
+        Output
+        -----------------
+        RoadTile --> si la tuile est dans la grille du circuit
+        None --> sinon
         """
 
         # On vérifie si la tuile est bien dans la matrice 2D
@@ -62,13 +66,15 @@ class Circuit:
         """
         Récupère la case voulue tant qu'elle est dans les limite de la grille définie
         
-        Args :
-            col:int --> la coordonnée selon x (la colone) en pixels de la case voulue
-            row:int --> la coordonnée selon y (la ligne) en pixels de la case voulue
+        Parameters
+        -----------------
+        col:int --> la coordonnée selon x (la colone) en pixels de la case voulue
+        row:int --> la coordonnée selon y (la ligne) en pixels de la case voulue
             
-        Returns :
-            RoadTile --> la case voulue si elle est dans la grille
-            None --> si la case voulue n'est pas dans la grille du jeu
+        Output
+        -----------------
+        RoadTile --> la case voulue si elle est dans la grille
+        None --> si la case voulue n'est pas dans la grille du jeu
         """
 
         # On recalcule la cooordonnée de la tuile
@@ -82,8 +88,9 @@ class Circuit:
         """
         La taille en pixels de la longueur de la grille (selon x)
         
-        Returns :
-            int --> la longueur voulue (en pixels)
+        Output
+        --------------
+        int --> la longueur voulue (en pixels)
         """
         return self.cols * TILE_SIZE
 
@@ -91,8 +98,9 @@ class Circuit:
         """
         La hauteur de la grille en pixels (selon y)
         
-        Returns :
-            int --> la hauteur voulue (en pixels)
+        Output
+        --------------
+        int --> la hauteur voulue (en pixels)
         """
         return self.rows * TILE_SIZE
     
@@ -100,18 +108,17 @@ class Circuit:
         """
         Retourne les positions et angles de départ des voitures
         
-        Returns :
-            dict[Car: tuple(int,int,float)] --> un dictionnaire mettant en correspondance une voiture
-                                                avec sa position de départ, définie par 
-                                                sa colonne, sa ligne, son angle
+        Output
+        --------------
+        dict[Car: tuple(int,int,float)] --> un dictionnaire mettant en correspondance une voiture
+                                            avec sa position de départ, définie par 
+                                            sa colonne, sa ligne, son angle
         """
-        #?? soit on défini la position de départ pour la voiture, soit pour le circuit, mais forcément un des deux
-        #tu définis une tile comme celle où la voiture apparaît ?
         positions = {}
 
         for row in self.grid:
             for tile in row:
-                if isinstance(tile.block, Spawn):
+                if isinstance(tile.block, Spawn):#dans block.py
                     positions[tile.block.player_id] = (
                         (tile.col + 0.5) * TILE_SIZE,
                         (tile.row + 0.5) * TILE_SIZE,

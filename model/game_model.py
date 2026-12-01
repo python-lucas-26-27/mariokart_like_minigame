@@ -2,22 +2,22 @@ from constants import GameState, GRID_ROWS, GRID_COLS, MAP_1, MAP_2
 from model.car import Car
 from model.circuit import Circuit
 from model.road_tile import RoadTile
+from model.menu import Menu, MainMenu
 import pygame
 
-#à faire : 
-# - Docstrings
-# - gérer deux voitures (comprendre comment faire ??)
-# - gérer plusieurs circuits ??
 class GameModel:
     """
     Représente la gestion d'une course : quel circuit on a choisi, quelle voiture, où elle commence, etc.
     
-    Attributes :
-        state:str --> La page du jeu à laquelle on se trouve : peut être "Menu", "Loading", "Pause", 
-                        ou autres (voir constants.py classe GameState)
-        circuit:Circuit --> le circuit choisi
-        car:Car --> la voiture choisie
-        keybinds: list[dict[pygame.key.keycode: str]] --> les touches allouées à chaque joueur pour jouer
+    Attributes
+    ----------------
+    state:str --> La page du jeu à laquelle on se trouve : peut être "Menu", "Loading", "Pause", 
+                    ou autres (voir constants.py classe GameState)
+    circuit:Circuit --> le circuit choisi
+    car:Car --> la voiture choisie
+    menu:Menu --> le menu actuel, peut être le principal si pas encore dans une partie, 
+                le menu des choix de circuit, le menu de la partie,...
+    keybinds: list[dict[pygame.key.keycode: str]] --> les touches allouées à chaque joueur pour jouer
     """
 
     def __init__(self):
@@ -27,25 +27,39 @@ class GameModel:
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
         self.car: list[Car] | None = [None, None]#liste de deux voitures
-        self.keybinds: list[dict[pygame.key.keycode: str]] = [MAP_1, MAP_2]
+        self.menu: Menu = MainMenu()
+        self.keybinds: list[dict[pygame.key.key_code: str]] = [MAP_1, MAP_2]
 
     def change_state(self,new_state:str) -> None:
         """
         Change l'état du jeu
         
-        Args :
-            new_state:str --> le nouvel état du jeu
+        Parameters
+        ----------------
+        new_state:str --> le nouvel état du jeu
         """
         self.state = new_state
+    
+    def change_menu(self,new_menu:Menu) :
+        """
+        Change le menu de la fenêtre
+        
+        Parameters
+        -------------
+        new_menu:Menu --> le nouveau menu
+        """
+        self.menu = new_menu
+        return
     
     def load_circuit(self,circuit:str) -> None:
         """
         load le circuit choisi dans le menu
         
-        Args :
-            circuit:str --> le chemin vers le fichier .png représentant le circuit
+        Parameters
+        ------------------
+        circuit:str --> le chemin vers le fichier .png représentant le circuit
         """
-        #à faire : quel circuit se load, comment choisir ?
+        #à faire : prendre les RoadTile dans le fichier.png représentant le circuit
         grid = [[RoadTile(col=col_idx, row=row_idx)
                 for row_idx in range(GRID_COLS)] for col_idx in range(GRID_ROWS)]
         self.circuit = Circuit(grid=grid)
@@ -55,7 +69,12 @@ class GameModel:
         """
         Met la voiture sur sa position de départ
         """
-        self.car = Car(7, 1)
+        #voiture choisie sur le menu ??
+        #position de départ ??
+        start_positions = self.circuit.get_start_positions()
+        col1,row1,angle1 = start_positions[1]#dictionnaire avec le player id comme key
+        col2,row2,angle2 = start_positions[2]
+        self.car = [Car(col1,row1,angle1), Car(col2,row2,angle2)]
 
     def update(self) -> None:
         """

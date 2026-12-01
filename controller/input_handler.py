@@ -9,7 +9,7 @@ class InputHandler:
                                                     action dans le jeu pour un joueur.
     """
 
-    def __init__(self,keymap:dict[pygame.key.keycode : str]):
+    def __init__(self,keymap:dict[pygame.key.key_code : str]):
         """
         Initialise la classe
         
@@ -27,6 +27,7 @@ class InputHandler:
             dict: dictionnaire booléen des actions possibles. L'action a réaliser est 
                     la seule dont la valeur est True
         """
+        #menu ??
         keys = pygame.key.get_pressed()
         p = {action: False for action in self.mapping.values()}
 
